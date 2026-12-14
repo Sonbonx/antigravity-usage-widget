@@ -1,0 +1,9 @@
+# Local runtime state (window position, selected model group)
+state.json
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.lnk
