@@ -240,7 +240,11 @@ public class WinEventDockController : IDisposable {
         }
 
         IntPtr fg = GetForegroundWindow();
-        bool isAgyActive = (fg == TargetHwnd) || (fg == SelfHwnd);
+        if (fg == IntPtr.Zero) return; // Ignore transient null foreground during focus transitions
+
+        uint fgPid = 0;
+        GetWindowThreadProcessId(fg, out fgPid);
+        bool isAgyActive = (fg == TargetHwnd) || (fg == SelfHwnd) || (TargetPid != 0 && fgPid == TargetPid);
         if (!isAgyActive) {
             SetVisible(false);
             return;
@@ -752,6 +756,7 @@ $watchTimer.Interval = [TimeSpan]::FromMilliseconds(1500)
 $watchTimer.Add_Tick({
     $current = $script:Dock.TargetHwnd
     if ($current -ne [IntPtr]::Zero -and [WinEventDockController]::IsWindow($current)) {
+        $script:Dock.SyncNow($false)
         return
     }
     $found = Find-AntigravityWindow
