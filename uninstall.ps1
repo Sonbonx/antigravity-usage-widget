@@ -10,7 +10,7 @@ Write-Host "=== Antigravity Usage Widget 제거 ===" -ForegroundColor Cyan
 
 # 1. Stop running widget
 Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
-    Where-Object { $_.CommandLine -like "*AgyUsageWidget.ps1*" } |
+    Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like "*-File*AgyUsageWidget.ps1*" } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 
 # 2. Remove startup shortcut

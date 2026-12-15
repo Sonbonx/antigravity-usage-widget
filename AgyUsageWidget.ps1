@@ -118,6 +118,7 @@ public class WinEventDockController : IDisposable {
     public double OffsetBottomDip { get; set; }
     public bool ManuallyHidden { get; set; }
     public bool IsDragging { get; set; }
+    public bool IsShown { get { return _isShown && SelfHwnd != IntPtr.Zero && IsWindowVisible(SelfHwnd); } }
 
     private IntPtr _locHook = IntPtr.Zero;
     private IntPtr _fgHook = IntPtr.Zero;
@@ -696,6 +697,7 @@ function Start-QuotaFetch {
         $psi.Arguments = "usage --json"
         $psi.UseShellExecute = $false
         $psi.CreateNoWindow = $true
+        $psi.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Hidden
         $psi.RedirectStandardOutput = $true
         $psi.RedirectStandardError = $true
         $psi.StandardOutputEncoding = [System.Text.Encoding]::UTF8
@@ -768,11 +770,11 @@ $watchTimer.Add_Tick({
     }
 })
 
-# Auto-refresh quota every 60s (only when Antigravity is running)
+# Auto-refresh quota every 60s ONLY while the widget is actually visible (Antigravity active)
 $autoTimer = New-Object System.Windows.Threading.DispatcherTimer
 $autoTimer.Interval = [TimeSpan]::FromSeconds(60)
 $autoTimer.Add_Tick({
-    if ($script:Dock.TargetHwnd -ne [IntPtr]::Zero) {
+    if ($script:Dock.IsShown) {
         Start-QuotaFetch
     }
 })
