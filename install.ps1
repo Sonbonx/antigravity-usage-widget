@@ -86,13 +86,18 @@ $sc.WorkingDirectory = $installDir
 $sc.Description = "Antigravity Usage Floating Widget"
 $sc.Save()
 
-# 5. Launch widget now
+# 5. Launch widget now (detached via Win32_Process so closing terminal/IDE never kills it)
 if ($eng) {
     Write-Host "[4/4] Launching widget..." -ForegroundColor Cyan
 } else {
     Write-Host "[4/4] 위젯 실행 중..." -ForegroundColor Cyan
 }
-Start-Process -FilePath "$env:WINDIR\System32\wscript.exe" -ArgumentList "`"$(Join-Path $installDir 'run-widget.vbs')`""
+$vbsPath = Join-Path $installDir "run-widget.vbs"
+$launchCmd = "`"$env:WINDIR\System32\wscript.exe`" `"$vbsPath`""
+$res = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $launchCmd }
+if ($res.ReturnValue -ne 0) {
+    Start-Process -FilePath "$env:WINDIR\System32\wscript.exe" -ArgumentList "`"$vbsPath`""
+}
 
 Write-Host ""
 if ($eng) {
